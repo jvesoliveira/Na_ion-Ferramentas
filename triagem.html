@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triagem de Cátodos & Balanço N/P — Na-Ion (A20 Pouch)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce2ec;
+      --border-strong: #c2ccdc;
+      --text: #182230;
+      --text-muted: #5a687d;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #0f766e;
+      --success-bg: #f0fdfa;
+      --success-border: #99f6e4;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --accent-anode: #4338ca;
+      --accent-anode-bg: #eef2ff;
+      --accent-anode-border: #c7d2fe;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Top Header */
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) { background: #115e59; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-dark-outline {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border-color: rgba(255,255,255,0.18);
+    }
+    .btn-dark-outline:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    /* Container & Parameters Panel */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+    }
+
+    .params-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .params-header {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .params-title {
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .params-grid {
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field input, .field select, textarea {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+    .field input:focus, .field select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .quick-link {
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+      font-weight: 600;
+      font-family: var(--font-sans);
+    }
+
+    /* Main 3-Column Grid */
+    .workbench {
+      display: grid;
+      grid-template-columns: 350px minmax(430px, 1.25fr) minmax(370px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1220px) {
+      .workbench {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-ps { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .panel-body {
+      padding: 14px 16px;
+    }
+
+    /* Paste Area & Live Preview */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    textarea#pasteInput {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.4;
+      font-size: 12.5px;
+    }
+    .preview-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+    }
+    .preview-box.empty {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .preview-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Triagem Cards */
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 7px;
+    }
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 5px;
+    }
+    .filter-tab.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .tc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 76vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .tc-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    .tc-card.open {
+      border-left: 4px solid #f59e0b;
+      background: #fffdf7;
+    }
+    .tc-card.closed {
+      border-left: 4px solid var(--success);
+    }
+    .tc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .tc-name-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tc-name-input {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.04);
+      border-radius: 6px;
+      padding: 3px 8px;
+      width: 135px;
+    }
+    .tc-name-input:hover, .tc-name-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      outline: none;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .status-pill.open {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+    .status-pill.closed {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .tc-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .metric-item span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .metric-item strong {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .ps-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+      align-items: center;
+      font-size: 11.5px;
+    }
+    .ps-chip {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+
+    /* Anode Box inside TC Card */
+    .anode-box {
+      background: var(--accent-anode-bg);
+      border: 1px solid var(--accent-anode-border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .anode-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-anode);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .anode-values {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e1b4b;
+    }
+    .anode-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #4338ca;
+    }
+
+    .tc-details-toggle {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tc-items-drawer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .tc-items-drawer.show { display: block; }
+    .tc-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 4px;
+    }
+    .tc-item-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* PS Sheet Mirror Table */
+    .ps-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .ps-select {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      min-width: 150px;
+    }
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      max-height: 54vh;
+      overflow-y: auto;
+    }
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    table.sheet-table th {
+      background: #fef08a;
+      color: #1e293b;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    table.sheet-table td {
+      padding: 5px 10px;
+      text-align: center;
+      border-bottom: 1px solid #eef2f6;
+      border-right: 1px solid #eef2f6;
+    }
+    table.sheet-table tr:nth-child(even) td {
+      background: #fafbfd;
+    }
+    .tag-tc {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11.5px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .tag-tc.open-tc {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .tag-stock {
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 11.5px;
+    }
+
+    .stock-box {
+      margin-top: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stock-box h3 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+    .stock-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .stock-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">Na-Ion • IC</span>
+    <div>
+      <h1>Triagem de Cátodos & Balanço N/P (A20 Pouch)</h1>
+      <p>Agrupamento homogêneo (Mediana ± DP), estoque de sobras e janela automática de ânodos</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-dark-outline" onclick="exportBackupJSON()" title="Salvar arquivo de backup no computador">⬇ Backup (.json)</button>
+    <label class="btn btn-dark-outline" style="margin:0; cursor:pointer;" title="Carregar arquivo de backup">
+      ⬆ Restaurar (.json)
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+    </label>
+    <button class="btn-dark-outline" onclick="exportSummaryCSV()" title="Exportar resumo das triagens em CSV">📊 Exportar Triagens (.csv)</button>
+    <button class="btn-danger-soft" onclick="resetAllData()">🗑 Zerar Sessão</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Parâmetros Configuráveis -->
+  <div class="params-card">
+    <div class="params-header">
+      <div class="params-title">
+        <span>⚙️ Parâmetros da Triagem & Fórmula dos Ânodos (Aba A20Pouch)</span>
+        <span id="targetRangeBadge" style="font-family:var(--font-mono); font-size:12px; background:#eff6ff; color:#1d4ed8; padding:2px 8px; border-radius:5px; border:1px solid #bfdbfe;">
+          Faixa Fechamento: 19,5325g — 20,9325g
+        </span>
+      </div>
+      <button class="btn-outline btn-sm" onclick="toggleParams()">Mostrar / Ocultar Parâmetros</button>
+    </div>
+    <div class="params-grid" id="paramsGrid">
+      <div class="field">
+        <label>Meta Líquida Cátodo (g)</label>
+        <input type="number" step="0.0001" id="pTargetMass" value="20.2325" onchange="saveParams()" />
+        <span class="field-hint">Célula B18 (A20Pouch)</span>
+      </div>
+      <div class="field">
+        <label>Tolerância Fechamento ± (g)</label>
+        <input type="number" step="0.05" id="pTolerance" value="0.7" onchange="saveParams()" />
+        <span class="field-hint">Padrão: ±0,7000 g</span>
+      </div>
+      <div class="field">
+        <label>
+          Coletor Cátodo (g)
+          <span class="quick-link" onclick="setCollector('pCatCollector', 0.11627)">0,11627</span>
+        </label>
+        <input type="number" step="0.00001" id="pCatCollector" value="0.11627" onchange="saveParams()" />
+        <span class="field-hint">Al atual (C2733)</span>
+      </div>
+      <div class="field">
+        <label>
+          Coletor Ânodo (g)
+          <span>
+            <span class="quick-link" onclick="setCollector('pAnCollector', 0.11627)">0,11627</span> ·
+            <span class="quick-link" onclick="setCollector('pAnCollector', 0.142)">0,142</span>
+          </span>
+        </label>
+        <input type="number" step="0.00001" id="pAnCollector" value="0.11627" onchange="saveParams()" />
+        <span class="field-hint">PA100 usa 0,11627g (B46=0,142g)</span>
+      </div>
+      <div class="field">
+        <label>Prefixo & Próximo Nº TC</label>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="pTcPrefix" value="TC" style="width:55px;" onchange="saveParams()" />
+          <input type="number" step="1" id="pNextTcNum" value="90" onchange="saveParams()" />
+        </div>
+        <span class="field-hint">Ex: TC90 (editável no card)</span>
+      </div>
+      <div class="field">
+        <label>N/P Mínimo (C20)</label>
+        <input type="number" step="0.01" id="pNpMin" value="1.05" onchange="saveParams()" />
+        <span class="field-hint">Relação A/C mín</span>
+      </div>
+      <div class="field">
+        <label>N/P Máximo (E20)</label>
+        <input type="number" step="0.01" id="pNpMax" value="1.20" onchange="saveParams()" />
+        <span class="field-hint">Relação A/C máx</span>
+      </div>
+      <div class="field">
+        <label>f_MA Cátodo (N3)</label>
+        <input type="number" step="0.0001" id="pCatActiveFrac" value="0.8986457" onchange="saveParams()" />
+        <span class="field-hint">514,25 / 572,25</span>
+      </div>
+      <div class="field">
+        <label>Cap. Cátodo (mAh/g)</label>
+        <input type="number" step="0.5" id="pCatCap" value="55" onchange="saveParams()" />
+        <span class="field-hint">Célula B16 (@0,5C)</span>
+      </div>
+      <div class="field">
+        <label>f_MA Ânodo (B19)</label>
+        <input type="number" step="0.001" id="pAnActiveFrac" value="0.945" onchange="saveParams()" />
+        <span class="field-hint">Proporção MA ânodo</span>
+      </div>
+      <div class="field">
+        <label>Cap. Ânodo (mAh/g)</label>
+        <input type="number" step="1" id="pAnCap" value="240" onchange="saveParams()" />
+        <span class="field-hint">Célula B20</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Lotes (PS) Lançados</div>
+      <div class="kpi-val" id="kpiPsCount">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Triagens Fechadas</div>
+      <div class="kpi-val" style="color:var(--success);" id="kpiTcClosed">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Triagens em Aberto</div>
+      <div class="kpi-val" style="color:var(--warning);" id="kpiTcOpen">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cátodos no Estoque</div>
+      <div class="kpi-val" id="kpiStockCount">0 <span style="font-size:12px; font-weight:500; color:var(--text-muted);">(0,0000 g)</span></div>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Workbench -->
+  <div class="workbench">
+
+    <!-- COLUNA 1: Entrada de Pesagem -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>1. Colar Pesagem (PS##)</h2>
+        <button class="btn-outline btn-sm" id="btnUndo" onclick="undoLastBatch()" disabled title="Desfazer a última folha adicionada">↩ Desfazer Último</button>
+      </div>
+      <div class="panel-body">
+        <div class="row-2">
+          <div class="field">
+            <label>Identificador (PS##)</label>
+            <input type="text" id="inPsName" placeholder="Ex: PS100" oninput="updatePastePreview()" />
+          </div>
+          <div class="field">
+            <label>Folha (FC## - opcional)</label>
+            <input type="text" id="inFcName" placeholder="Ex: FC40" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Tipo de Dado Colado do Excel</label>
+          <select id="inInputMode" onchange="updatePastePreview()">
+            <option value="liquid">Coluna de Massa Líquida Individual (g) — Recomendado</option>
+            <option value="gross">Coluna de Massa Bruta Individual (g) — Subtrai coletor</option>
+            <option value="auto">Bloco Completo Copiado da Planilha (Auto-detectar)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>Cole os valores aqui (Ctrl+V)</span>
+            <span class="quick-link" onclick="document.getElementById('pasteInput').value=''; updatePastePreview();">Limpar</span>
+          </label>
+          <textarea id="pasteInput" placeholder="Cole a coluna 'Massa Liquida' direto do Excel:&#10;0,69983&#10;0,70873&#10;0,71383&#10;0,72133&#10;...&#10;(Linhas vazias ou negativas no final são ignoradas automaticamente)" oninput="updatePastePreview()"></textarea>
+        </div>
+
+        <div class="preview-box empty" id="pastePreview">
+          Aguardando colagem dos pesos para calcular Mediana ± DP...
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn-primary" style="flex:1; justify-content:center; padding:9px 14px;" id="btnProcess" onclick="processNewBatch()" disabled>
+            ⚡ Processar & Alocar Cátodos
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA 2: Triagens (TC##) & Faixa de Ânodos -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>2. Triagens (TC##) & Ânodos</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" onclick="setTcFilter('all', this)">Todas</button>
+          <button class="filter-tab" data-filter="open" onclick="setTcFilter('open', this)">Abertas</button>
+          <button class="filter-tab" data-filter="closed" onclick="setTcFilter('closed', this)">Fechadas</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="tc-list" id="tcList">
+          <div class="empty-state">
+            Nenhuma triagem criada ainda.<br/>
+            Cole a primeira folha (<b>PS##</b>) ao lado para iniciar automaticamente.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA 3: Espelho da Planilha por PS## -->
+    <div class="panel col-ps">
+      <div class="panel-header">
+        <h2>3. Retorno p/ Planilha (PS##)</h2>
+        <span id="psUpdatedBadge" style="display:none; background:#dcfce7; color:#166534; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;">
+          Atualizado
+        </span>
+      </div>
+      <div class="panel-body">
+        <div class="ps-toolbar">
+          <select class="ps-select" id="psSelector" onchange="renderPsTable()">
+            <option value="">— Selecione um PS —</option>
+          </select>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-success btn-sm" id="btnCopyTcCol" onclick="copyTcColumnForExcel()" disabled title="Copia apenas a coluna TC## na ordem exata dos eletrodos (1..N) para colar na Coluna A do Excel">
+              📋 Copiar Coluna TC##
+            </button>
+            <button class="btn-outline btn-sm" id="btnCopyFullPs" onclick="copyFullPsTable()" disabled title="Copia TC##, Nº e Massa Líquida separados por TAB">
+              Copiar Tabela
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="psTableWrap">
+          <div class="empty-state">
+            Os lotes pesados aparecerão aqui na ordem exata (1 a N) para você copiar a coluna <b>TC##</b> de volta para o Excel.
+          </div>
+        </div>
+
+        <div class="stock-box">
+          <h3>
+            <span>📦 Estoque Disponível (Sobras aguardando triagem)</span>
+            <span id="stockHeaderSum" style="font-family:var(--font-mono); color:var(--primary);">0 un.</span>
+          </h3>
+          <div class="stock-list" id="stockList">
+            <span style="font-size:12px; color:var(--text-muted);">Nenhum eletrodo solto no estoque.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'na_ion_cathode_sorting_v1';
+
+  let state = {
+    params: {
+      targetMass: 20.2325,
+      tolerance: 0.7,
+      catCollector: 0.11627,
+      anCollector: 0.11627,
+      tcPrefix: 'TC',
+      nextTcNum: 90,
+      npMin: 1.05,
+      npMax: 1.20,
+      catActiveFrac: 0.8986457,
+      catCap: 55.0,
+      anActiveFrac: 0.945,
+      anCap: 240.0
+    },
+    batches: [],   // [{ id, name, fc, createdAt, updatedAt, electrodes: [{ id, psId, psName, idx, liquidMass, tcId }] }]
+    triagens: [],  // [{ id, name, status: 'open'|'closed', med, sd, winMin, winMax, electrodeIds: [] }]
+    history: []    // snapshots for undo
+  };
+
+  let currentTcFilter = 'all';
+
+  // --- Formatting Helpers ---
+  function fmt(num, dec = 5) {
+    if (num === null || num === undefined || isNaN(num)) return '—';
+    return Number(num).toFixed(dec).replace('.', ',');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // --- Persistence ---
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.warn('Erro ao salvar no localStorage:', e);
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.params) {
+          state = Object.assign(state, parsed);
+        }
+      }
+    } catch (e) {
+      console.warn('Erro ao ler localStorage:', e);
+    }
+    syncParamsToInputs();
+    suggestNextPsName();
+    renderAll();
+  }
+
+  function syncParamsToInputs() {
+    const p = state.params;
+    document.getElementById('pTargetMass').value = p.targetMass;
+    document.getElementById('pTolerance').value = p.tolerance;
+    document.getElementById('pCatCollector').value = p.catCollector;
+    document.getElementById('pAnCollector').value = p.anCollector;
+    document.getElementById('pTcPrefix').value = p.tcPrefix;
+    document.getElementById('pNextTcNum').value = p.nextTcNum;
+    document.getElementById('pNpMin').value = p.npMin;
+    document.getElementById('pNpMax').value = p.npMax;
+    document.getElementById('pCatActiveFrac').value = p.catActiveFrac;
+    document.getElementById('pCatCap').value = p.catCap;
+    document.getElementById('pAnActiveFrac').value = p.anActiveFrac;
+    document.getElementById('pAnCap').value = p.anCap;
+    updateTargetBadge();
+  }
+
+  function saveParams() {
+    const p = state.params;
+    p.targetMass = parseFloat(document.getElementById('pTargetMass').value) || 20.2325;
+    p.tolerance = Math.max(0.01, parseFloat(document.getElementById('pTolerance').value) || 0.7);
+    p.catCollector = parseFloat(document.getElementById('pCatCollector').value) || 0.11627;
+    p.anCollector = parseFloat(document.getElementById('pAnCollector').value) || 0.11627;
+    p.tcPrefix = (document.getElementById('pTcPrefix').value || 'TC').trim();
+    p.nextTcNum = parseInt(document.getElementById('pNextTcNum').value, 10) || 1;
+    p.npMin = parseFloat(document.getElementById('pNpMin').value) || 1.05;
+    p.npMax = parseFloat(document.getElementById('pNpMax').value) || 1.20;
+    p.catActiveFrac = parseFloat(document.getElementById('pCatActiveFrac').value) || 0.8986457;
+    p.catCap = parseFloat(document.getElementById('pCatCap').value) || 55.0;
+    p.anActiveFrac = parseFloat(document.getElementById('pAnActiveFrac').value) || 0.945;
+    p.anCap = parseFloat(document.getElementById('pAnCap').value) || 240.0;
+
+    updateTargetBadge();
+    saveState();
+    renderAll();
+  }
+
+  function setCollector(inputId, val) {
+    document.getElementById(inputId).value = val;
+    saveParams();
+    showToast(`Coletor ajustado para ${fmt(val, 5)} g`);
+  }
+
+  function updateTargetBadge() {
+    const min = state.params.targetMass - state.params.tolerance;
+    const max = state.params.targetMass + state.params.tolerance;
+    document.getElementById('targetRangeBadge').textContent =
+      `Faixa Fechamento: ${fmt(min, 4)}g — ${fmt(max, 4)}g`;
+  }
+
+  function toggleParams() {
+    const grid = document.getElementById('paramsGrid');
+    grid.style.display = grid.style.display === 'none' ? 'grid' : 'none';
+  }
+
+  function suggestNextPsName() {
+    const input = document.getElementById('inPsName');
+    if (state.batches.length === 0) {
+      if (!input.value) input.value = 'PS100';
+      return;
+    }
+    const last = state.batches[state.batches.length - 1].name;
+    const m = last.match(/^(.*?)(\d+)$/);
+    if (m) {
+      input.value = `${m[1]}${parseInt(m[2], 10) + 1}`;
+    }
+  }
+
+  // --- Stats Math ---
+  function calcMedianAndStd(values) {
+    if (!values.length) return { med: 0, sd: 0 };
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const med = sorted.length % 2 !== 0
+      ? sorted[mid]
+      : (sorted[mid - 1] + sorted[mid]) / 2;
+
+    if (sorted.length < 2) return { med, sd: 0.02 };
+    const mean = sorted.reduce((acc, v) => acc + v, 0) / sorted.length;
+    const variance = sorted.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (sorted.length - 1);
+    return { med, sd: Math.sqrt(variance) };
+  }
+
+  // --- Anode Formula (Exact A20Pouch M/N/O/P) ---
+  function calcAnodeWindow(catLiquidSum, count) {
+    if (!count || count <= 0) {
+      return { liqUnitMin: 0, liqUnitMax: 0, grossUnitMin: 0, grossUnitMax: 0, grossTotalMin: 0, grossTotalMax: 0 };
+    }
+    const p = state.params;
+    // Cap_cat_total (mAh) = M_liq_cat * f_MA_cat * Q_cat
+    const catCapacityMah = catLiquidSum * p.catActiveFrac * p.catCap;
+    // M_liq_anodo_total (g) = (N/P) * Cap_cat_total / (f_MA_an * Q_an)
+    const anLiqTotalMin = (p.npMin * catCapacityMah) / (p.anActiveFrac * p.anCap);
+    const anLiqTotalMax = (p.npMax * catCapacityMah) / (p.anActiveFrac * p.anCap);
+
+    const liqUnitMin = anLiqTotalMin / count;
+    const liqUnitMax = anLiqTotalMax / count;
+
+    const grossUnitMin = liqUnitMin + p.anCollector;
+    const grossUnitMax = liqUnitMax + p.anCollector;
+
+    return {
+      liqUnitMin,
+      liqUnitMax,
+      grossUnitMin,
+      grossUnitMax,
+      grossTotalMin: grossUnitMin * count,
+      grossTotalMax: grossUnitMax * count
+    };
+  }
+
+  // --- Smart Excel Paste Parser ---
+  function parseNumberToken(str) {
+    if (!str) return NaN;
+    const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+    if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+    return parseFloat(cleaned);
+  }
+
+  function parsePastedData(rawText, mode) {
+    const lines = rawText.split(/\r?\n/);
+    const masses = [];
+    let detectedPs = null;
+    let detectedFc = null;
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      const cols = line.split('\t').map(c => c.trim());
+
+      // Detect header line like: PS99 | FC39 | Massa total | ...
+      if (cols[0] && /^PS\s*\d+/i.test(cols[0])) {
+        detectedPs = cols[0].replace(/\s+/g, '').toUpperCase();
+        if (cols[1] && /^FC\s*\d+/i.test(cols[1])) {
+          detectedFc = cols[1].replace(/\s+/g, '').toUpperCase();
+        }
+        continue;
+      }
+
+      if (mode === 'auto' && cols.length >= 4) {
+        // Expecting [TC_empty, idx, Massa total, Massa bruta, Massa Liquida, ...]
+        const valLiq = parseNumberToken(cols[4] !== undefined && cols[4] !== '' ? cols[4] : cols[3]);
+        if (!isNaN(valLiq) && valLiq > 0.05 && valLiq < 5.0) {
+          masses.push(valLiq);
+        }
+        continue;
+      }
+
+      // Single column or simple paste
+      // Take the first valid numeric token in the line (or second if col 0 is integer index 1..40)
+      let num = NaN;
+      if (cols.length >= 2 && /^\d+$/.test(cols[0])) {
+        num = parseNumberToken(cols[1]);
+      } else {
+        num = parseNumberToken(cols[0]);
+      }
+
+      if (!isNaN(num) && num > 0.05 && num < 5.0) {
+        let liq = num;
+        if (mode === 'gross') {
+          liq = num - state.params.catCollector;
+        }
+        if (liq > 0.05) {
+          masses.push(Number(liq.toFixed(6)));
+        }
+      }
+    }
+
+    return { masses, detectedPs, detectedFc };
+  }
+
+  function updatePastePreview() {
+    const raw = document.getElementById('pasteInput').value;
+    const mode = document.getElementById('inInputMode').value;
+    const previewEl = document.getElementById('pastePreview');
+    const btn = document.getElementById('btnProcess');
+
+    if (!raw.trim()) {
+      previewEl.className = 'preview-box empty';
+      previewEl.innerHTML = 'Aguardando colagem dos pesos para calcular Mediana ± DP...';
+      btn.disabled = true;
+      return;
+    }
+
+    const { masses, detectedPs, detectedFc } = parsePastedData(raw, mode);
+    if (detectedPs) document.getElementById('inPsName').value = detectedPs;
+    if (detectedFc) document.getElementById('inFcName').value = detectedFc;
+
+    if (masses.length === 0) {
+      previewEl.className = 'preview-box empty';
+      previewEl.innerHTML = 'Nenhum peso válido encontrado (valores devem ser positivos em gramas, ex: 0,72133).';
+      btn.disabled = true;
+      return;
+    }
+
+    const { med, sd } = calcMedianAndStd(masses);
+    const wMin = med - sd;
+    const wMax = med + sd;
+    const sum = masses.reduce((a, b) => a + b, 0);
+    const inWin = masses.filter(m => m >= wMin && m <= wMax).length;
+
+    previewEl.className = 'preview-box';
+    previewEl.innerHTML = `
+      <strong>✓ ${masses.length} cátodos válidos detectados</strong> (Soma líq.: <span style="font-family:var(--font-mono)">${fmt(sum, 4)} g</span>)
+      <div class="preview-stats">
+        <div>Mediana: <b>${fmt(med, 5)} g</b></div>
+        <div>Desvio Padrão: <b>${fmt(sd, 5)} g</b></div>
+        <div>Janela (Med ± DP): <b>[${fmt(wMin, 4)} — ${fmt(wMax, 4)}]</b></div>
+        <div>Dentro da janela: <b>${inWin}/${masses.length} un.</b></div>
+      </div>
+    `;
+    btn.disabled = false;
+  }
+
+  // --- Core Clustering & Allocation Engine ---
+  function getAllElectrodesMap() {
+    const map = new Map();
+    for (const b of state.batches) {
+      for (const el of b.electrodes) {
+        map.set(el.id, el);
+      }
+    }
+    return map;
+  }
+
+  function getAvailablePool() {
+    const pool = [];
+    for (const b of state.batches) {
+      for (const el of b.electrodes) {
+        if (!el.tcId) pool.push(el);
+      }
+    }
+    return pool;
+  }
+
+  /**
+   * Selects the best subset of candidate electrodes to bring (currentSum + subsetSum)
+   * as close as possible to targetMass within [targetMass - tol, targetMass + tol],
+   * while strictly prioritizing fewer distinct PS batches (psPriority map) and closeness to median.
+   */
+  function pickBestSubset(candidates, currentSum, targetMass, tol, psPriority, medianRef) {
+    const minReq = targetMass - tol;
+    const maxAll = targetMass + tol;
+    const remTarget = targetMass - currentSum;
+    const remMin = minReq - currentSum;
+    const remMax = maxAll - currentSum;
+
+    if (remMax <= 0 || candidates.length === 0) return [];
+
+    // Sort by PS priority (lowest index = highest priority), then closeness to medianRef
+    const ordered = [...candidates].sort((a, b) => {
+      const pa = psPriority[a.psId] !== undefined ? psPriority[a.psId] : 999;
+      const pb = psPriority[b.psId] !== undefined ? psPriority[b.psId] : 999;
+      if (pa !== pb) return pa - pb;
+      return Math.abs(a.liquidMass - medianRef) - Math.abs(b.liquidMass - medianRef);
+    });
+
+    const chosen = [];
+    const usedIds = new Set();
+    let acc = 0;
+
+    for (const c of ordered) {
+      if (acc + c.liquidMass <= remMax) {
+        chosen.push(c);
+        usedIds.add(c.id);
+        acc += c.liquidMass;
+        if (acc >= remTarget) break;
+      }
+    }
+
+    // 1-swap local optimization to hit as close to remTarget as possible without adding extra PS lots
+    if (chosen.length > 0 && acc >= remMin && acc <= remMax) {
+      let bestErr = Math.abs(acc - remTarget);
+      let improved = true;
+      while (improved) {
+        improved = false;
+        for (let i = 0; i < chosen.length; i++) {
+          const outC = chosen[i];
+          for (const inC of ordered) {
+            if (usedIds.has(inC.id)) continue;
+            // Only swap within same or higher priority PS so we don't increase PS count
+            const pOut = psPriority[outC.psId] ?? 999;
+            const pIn = psPriority[inC.psId] ?? 999;
+            if (pIn > pOut) continue;
+
+            const newAcc = acc - outC.liquidMass + inC.liquidMass;
+            if (newAcc >= remMin && newAcc <= remMax) {
+              const newErr = Math.abs(newAcc - remTarget);
+              if (newErr + 1e-9 < bestErr) {
+                usedIds.delete(outC.id);
+                usedIds.add(inC.id);
+                chosen[i] = inC;
+                acc = newAcc;
+                bestErr = newErr;
+                improved = true;
+                break;
+              }
+            }
+          }
+          if (improved) break;
+        }
+      }
+    }
+
+    return chosen;
+  }
+
+  function buildMinimumPsPriority(validCandidates, preferredPsIdsSet, neededMass) {
+    // Group valid candidates by psId
+    const byPs = {};
+    for (const c of validCandidates) {
+      if (!byPs[c.psId]) byPs[c.psId] = { psId: c.psId, count: 0, totalMass: 0 };
+      byPs[c.psId].count++;
+      byPs[c.psId].totalMass += c.liquidMass;
+    }
+
+    const psKeys = Object.keys(byPs);
+    // Sort: 1) already in TC (preferred), 2) can close alone, 3) largest count/mass
+    psKeys.sort((a, b) => {
+      const prefA = preferredPsIdsSet.has(a) ? 0 : 1;
+      const prefB = preferredPsIdsSet.has(b) ? 0 : 1;
+      if (prefA !== prefB) return prefA - prefB;
+      if (byPs[b].count !== byPs[a].count) return byPs[b].count - byPs[a].count;
+      return byPs[b].totalMass - byPs[a].totalMass;
+    });
+
+    const prio = {};
+    psKeys.forEach((k, idx) => { prio[k] = idx; });
+    return prio;
+  }
+
+  function processNewBatch() {
+    const raw = document.getElementById('pasteInput').value;
+    const mode = document.getElementById('inInputMode').value;
+    const psNameRaw = document.getElementById('inPsName').value.trim();
+    const fcName = document.getElementById('inFcName').value.trim();
+
+    if (!psNameRaw) {
+      alert('Informe o identificador do lote (ex: PS100).');
+      return;
+    }
+
+    const { masses } = parsePastedData(raw, mode);
+    if (masses.length === 0) return;
+
+    // Save snapshot for Undo
+    state.history.push(JSON.stringify({
+      params: state.params,
+      batches: state.batches,
+      triagens: state.triagens
+    }));
+    if (state.history.length > 15) state.history.shift();
+
+    const batchId = 'ps_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const newBatch = {
+      id: batchId,
+      name: psNameRaw,
+      fc: fcName,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      electrodes: masses.map((m, idx) => ({
+        id: `${batchId}_e${idx + 1}`,
+        psId: batchId,
+        psName: psNameRaw,
+        idx: idx + 1,
+        liquidMass: m,
+        tcId: null
+      }))
+    };
+
+    state.batches.push(newBatch);
+
+    const targetMass = state.params.targetMass;
+    const tol = state.params.tolerance;
+    const minClose = targetMass - tol;
+    const maxClose = targetMass + tol;
+    const elMap = getAllElectrodesMap();
+
+    // STEP 1: Priority 1 — Always fill OPEN triagens first!
+    for (const tc of state.triagens) {
+      if (tc.status !== 'open') continue;
+
+      const currentItems = tc.electrodeIds.map(id => elMap.get(id)).filter(Boolean);
+      let currentSum = currentItems.reduce((s, e) => s + e.liquidMass, 0);
+      if (currentSum >= minClose) {
+        tc.status = 'closed';
+        continue;
+      }
+
+      const pool = getAvailablePool();
+      const valid = pool.filter(e => e.liquidMass >= tc.winMin && e.liquidMass <= tc.winMax);
+      if (valid.length === 0) continue;
+
+      const existingPsIds = new Set(currentItems.map(e => e.psId));
+      const psPrio = buildMinimumPsPriority(valid, existingPsIds, targetMass - currentSum);
+
+      const chosen = pickBestSubset(valid, currentSum, targetMass, tol, psPrio, tc.med);
+      if (chosen.length > 0) {
+        for (const c of chosen) {
+          c.tcId = tc.id;
+          tc.electrodeIds.push(c.id);
+          const b = state.batches.find(x => x.id === c.psId);
+          if (b) b.updatedAt = Date.now();
+        }
+        const newSum = currentSum + chosen.reduce((s, e) => s + e.liquidMass, 0);
+        if (newSum >= minClose && newSum <= maxClose) {
+          tc.status = 'closed';
+        }
+      }
+    }
+
+    // STEP 2: Priority 2 — Form CLOSED Triagens from remaining pool (window calculated on remaining electrodes of each PS)
+    let createdNewTcFromNewBatch = false;
+    let keepClosing = true;
+    while (keepClosing) {
+      keepClosing = false;
+      const pool = getAvailablePool();
+      if (pool.length === 0) break;
+
+      const byPs = new Map();
+      for (const e of pool) {
+        if (!byPs.has(e.psId)) byPs.set(e.psId, []);
+        byPs.get(e.psId).push(e);
+      }
+
+      for (const [psId, remItems] of byPs.entries()) {
+        if (remItems.length < 5) continue;
+
+        const { med, sd } = calcMedianAndStd(remItems.map(e => e.liquidMass));
+        const winMin = med - sd;
+        const winMax = med + sd;
+
+        const validAll = pool.filter(e => e.liquidMass >= winMin && e.liquidMass <= winMax);
+        const totalValidMass = validAll.reduce((s, e) => s + e.liquidMass, 0);
+
+        if (totalValidMass >= minClose) {
+          const prefSet = new Set([psId]);
+          const psPrio = buildMinimumPsPriority(validAll, prefSet, targetMass);
+          const chosen = pickBestSubset(validAll, 0, targetMass, tol, psPrio, med);
+          const sumChosen = chosen.reduce((s, e) => s + e.liquidMass, 0);
+
+          if (chosen.length > 0 && sumChosen >= minClose && sumChosen <= maxClose) {
+            const tcId = 'tc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const tcName = `${state.params.tcPrefix}${state.params.nextTcNum}`;
+            state.params.nextTcNum += 1;
+
+            for (const c of chosen) {
+              c.tcId = tcId;
+              const b = state.batches.find(x => x.id === c.psId);
+              if (b) b.updatedAt = Date.now();
+            }
+
+            state.triagens.push({
+              id: tcId,
+              name: tcName,
+              status: 'closed',
+              med,
+              sd,
+              winMin,
+              winMax,
+              electrodeIds: chosen.map(c => c.id)
+            });
+
+            if (psId === newBatch.id) {
+              createdNewTcFromNewBatch = true;
+            }
+            keepClosing = true;
+            break;
+          }
+        }
+      }
+    }
+
+    // STEP 3: Priority 3 — Open AT MOST ONE partial TC from the new PS if it hasn't created a new TC yet
+    // Remaining outliers outside Mediana ± DP go directly to Available Stock (never opening a 2nd partial TC)
+    if (!createdNewTcFromNewBatch) {
+      const pool = getAvailablePool();
+      const remNewItems = pool.filter(e => e.psId === newBatch.id);
+      if (remNewItems.length >= 6) {
+        const { med, sd } = calcMedianAndStd(remNewItems.map(e => e.liquidMass));
+        const winMin = med - sd;
+        const winMax = med + sd;
+
+        const validAll = pool.filter(e => e.liquidMass >= winMin && e.liquidMass <= winMax);
+        const validFromNew = validAll.filter(e => e.psId === newBatch.id);
+
+        if (validFromNew.length >= 6) {
+          const prefSet = new Set([newBatch.id]);
+          const psPrio = buildMinimumPsPriority(validAll, prefSet, targetMass);
+          const chosen = pickBestSubset(validAll, 0, targetMass, tol, psPrio, med);
+          const sumChosen = chosen.reduce((s, e) => s + e.liquidMass, 0);
+
+          if (chosen.length > 0) {
+            const tcId = 'tc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const tcName = `${state.params.tcPrefix}${state.params.nextTcNum}`;
+            state.params.nextTcNum += 1;
+
+            for (const c of chosen) {
+              c.tcId = tcId;
+              const b = state.batches.find(x => x.id === c.psId);
+              if (b) b.updatedAt = Date.now();
+            }
+
+            state.triagens.push({
+              id: tcId,
+              name: tcName,
+              status: (sumChosen >= minClose && sumChosen <= maxClose) ? 'closed' : 'open',
+              med,
+              sd,
+              winMin,
+              winMax,
+              electrodeIds: chosen.map(c => c.id)
+            });
+          }
+        }
+      }
+    }
+
+    // Clear input, select the newly added PS in Column 3, save & render
+    document.getElementById('pasteInput').value = '';
+    document.getElementById('inFcName').value = '';
+    syncParamsToInputs();
+    suggestNextPsName();
+    updatePastePreview();
+    saveState();
+    renderAll(newBatch.id);
+    showToast(`Lote ${newBatch.name} processado com sucesso!`);
+  }
+
+  function undoLastBatch() {
+    if (state.history.length === 0) return;
+    const prev = JSON.parse(state.history.pop());
+    state.params = prev.params;
+    state.batches = prev.batches;
+    state.triagens = prev.triagens;
+    syncParamsToInputs();
+    suggestNextPsName();
+    saveState();
+    renderAll();
+    showToast('Último lançamento desfeito.');
+  }
+
+  // --- Triagem Actions (Rename, Manual Close, Delete) ---
+  function renameTriagem(tcId, newName) {
+    const clean = newName.trim();
+    if (!clean) return;
+    const tc = state.triagens.find(t => t.id === tcId);
+    if (tc && tc.name !== clean) {
+      tc.name = clean;
+      saveState();
+      renderPsTable();
+      renderStock();
+      showToast(`Triagem renomeada para ${clean}`);
+    }
+  }
+
+  function toggleManualCloseTc(tcId) {
+    const tc = state.triagens.find(t => t.id === tcId);
+    if (!tc) return;
+    tc.status = tc.status === 'open' ? 'closed' : 'open';
+    saveState();
+    renderAll();
+    showToast(`${tc.name} marcada como ${tc.status === 'closed' ? 'FECHADA' : 'ABERTA'}.`);
+  }
+
+  function deleteTriagem(tcId) {
+    const tc = state.triagens.find(t => t.id === tcId);
+    if (!tc) return;
+    if (!confirm(`Deseja excluir a triagem "${tc.name}" e devolver seus ${tc.electrodeIds.length} cátodos ao estoque disponível?`)) {
+      return;
+    }
+    const elMap = getAllElectrodesMap();
+    for (const eid of tc.electrodeIds) {
+      const el = elMap.get(eid);
+      if (el) el.tcId = null;
+    }
+    state.triagens = state.triagens.filter(t => t.id !== tcId);
+    saveState();
+    renderAll();
+    showToast(`Triagem ${tc.name} removida; cátodos devolvidos ao estoque.`);
+  }
+
+  function setTcFilter(filter, btnEl) {
+    currentTcFilter = filter;
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderTriagens();
+  }
+
+  // --- Rendering ---
+  function renderAll(selectPsId = null) {
+    renderKpis();
+    renderTriagens();
+    populatePsSelector(selectPsId);
+    renderPsTable();
+    renderStock();
+    document.getElementById('btnUndo').disabled = state.history.length === 0;
+  }
+
+  function renderKpis() {
+    const closedCount = state.triagens.filter(t => t.status === 'closed').length;
+    const openCount = state.triagens.filter(t => t.status === 'open').length;
+    const pool = getAvailablePool();
+    const poolSum = pool.reduce((s, e) => s + e.liquidMass, 0);
+
+    document.getElementById('kpiPsCount').textContent = state.batches.length;
+    document.getElementById('kpiTcClosed').textContent = closedCount;
+    document.getElementById('kpiTcOpen').textContent = openCount;
+    document.getElementById('kpiStockCount').innerHTML =
+      `${pool.length} <span style="font-size:12px; font-weight:500; color:var(--text-muted);">(${fmt(poolSum, 4)} g)</span>`;
+  }
+
+  function renderTriagens() {
+    const container = document.getElementById('tcList');
+    if (state.triagens.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          Nenhuma triagem criada ainda.<br/>
+          Cole a primeira folha (<b>PS##</b>) ao lado para iniciar automaticamente.
+        </div>`;
+      return;
+    }
+
+    // Show open TCs first (highest priority), then newest closed TCs
+    const sorted = [...state.triagens].sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'open' ? -1 : 1;
+      return state.triagens.indexOf(b) - state.triagens.indexOf(a);
+    });
+
+    const filtered = sorted.filter(t => {
+      if (currentTcFilter === 'all') return true;
+      return t.status === currentTcFilter;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-state">Nenhuma triagem neste filtro.</div>`;
+      return;
+    }
+
+    const elMap = getAllElectrodesMap();
+    const p = state.params;
+
+    container.innerHTML = filtered.map(tc => {
+      const items = tc.electrodeIds.map(id => elMap.get(id)).filter(Boolean);
+      const count = items.length;
+      const liqSum = items.reduce((s, e) => s + e.liquidMass, 0);
+      const grossSum = liqSum + count * p.catCollector;
+      const diffTarget = liqSum - p.targetMass;
+      const missingMass = Math.max(0, p.targetMass - liqSum);
+
+      // Breakdown by PS
+      const psCounts = {};
+      for (const it of items) {
+        psCounts[it.psName] = (psCounts[it.psName] || 0) + 1;
+      }
+      const psKeys = Object.keys(psCounts);
+      const psChipsHtml = psKeys.map(k => `<span class="ps-chip">${k} (${psCounts[k]})</span>`).join('');
+
+      // Anode calculation
+      const an = calcAnodeWindow(liqSum, count);
+      const anodeCopyStr = `${fmt(an.grossUnitMin, 4)} - ${fmt(an.grossUnitMax, 4)} g`;
+
+      const statusText = tc.status === 'open'
+        ? `ABERTA • Faltam ~${fmt(missingMass, 4)} g`
+        : `FECHADA (${diffTarget >= 0 ? '+' : ''}${fmt(diffTarget, 4)} g)`;
+
+      const itemsListHtml = items.map(it => `
+        <div class="tc-item-pill">
+          <span>${it.psName} #${it.idx}</span>
+          <b>${fmt(it.liquidMass, 5)}</b>
+        </div>
+      `).join('');
+
+      return `
+        <div class="tc-card ${tc.status}">
+          <div class="tc-top">
+            <div class="tc-name-group">
+              <input class="tc-name-input" type="text" value="${tc.name}"
+                onchange="renameTriagem('${tc.id}', this.value)"
+                title="Clique para editar o nome desta triagem" />
+              <span class="status-pill ${tc.status}">${statusText}</span>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button class="btn-outline btn-sm" onclick="toggleManualCloseTc('${tc.id}')" title="Alternar status Aberta / Fechada">
+                ${tc.status === 'open' ? '✓ Fechar' : '↺ Reabrir'}
+              </button>
+              <button class="btn-danger-soft btn-sm" onclick="deleteTriagem('${tc.id}')" title="Excluir triagem e devolver cátodos ao estoque">✕</button>
+            </div>
+          </div>
+
+          <div class="tc-metrics">
+            <div class="metric-item">
+              <span>Qtd. Eletrodos</span>
+              <strong>${count} un.</strong>
+            </div>
+            <div class="metric-item">
+              <span>Massa Líq. Cátodo</span>
+              <strong>${fmt(liqSum, 4)} g</strong>
+            </div>
+            <div class="metric-item">
+              <span>Massa Bruta Cátodo</span>
+              <strong>${fmt(grossSum, 4)} g</strong>
+            </div>
+            <div class="metric-item" style="grid-column: 1 / -1; border-top:1px solid var(--border); padding-top:5px;">
+              <span>Janela Travada (Mediana ± DP)</span>
+              <strong>${fmt(tc.winMin, 5)} g — ${fmt(tc.winMax, 5)} g</strong>
+              <span style="display:inline; font-weight:400;"> (Med: ${fmt(tc.med, 5)} | DP: ${fmt(tc.sd, 5)})</span>
+            </div>
+          </div>
+
+          <div class="ps-chips">
+            <span style="color:var(--text-muted); font-weight:600;">Lotes (${psKeys.length} PS):</span>
+            ${psChipsHtml}
+          </div>
+
+          <div class="anode-box">
+            <div>
+              <div class="anode-title">Faixa Ânodo Individual Bruta (N/P ${fmt(p.npMin, 2)}–${fmt(p.npMax, 2)})</div>
+              <div class="anode-values">${fmt(an.grossUnitMin, 4)} g — ${fmt(an.grossUnitMax, 4)} g</div>
+              <div class="anode-sub">
+                Líq. unit.: ${fmt(an.liqUnitMin, 4)}–${fmt(an.liqUnitMax, 4)} g | Total (${count} un.): ${fmt(an.grossTotalMin, 4)}–${fmt(an.grossTotalMax, 4)} g
+              </div>
+            </div>
+            <button class="btn-outline btn-sm" onclick="copyText('${anodeCopyStr}', 'Faixa de ânodos copiada!')">
+              📋 Copiar Faixa
+            </button>
+          </div>
+
+          <div class="tc-details-toggle">
+            <span class="quick-link" style="font-size:12px;" onclick="toggleDrawer('drawer_${tc.id}')">
+              Ver ${count} cátodos alocados ▾
+            </span>
+          </div>
+          <div class="tc-items-drawer" id="drawer_${tc.id}">
+            <div class="tc-items-grid">${itemsListHtml}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleDrawer(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('show');
+  }
+
+  // --- PS Mirror Table & Copy ---
+  function populatePsSelector(selectPsId = null) {
+    const sel = document.getElementById('psSelector');
+    const prevVal = selectPsId || sel.value;
+
+    if (state.batches.length === 0) {
+      sel.innerHTML = `<option value="">— Nenhum PS lançado —</option>`;
+      return;
+    }
+
+    sel.innerHTML = state.batches.map(b => {
+      const allocCount = b.electrodes.filter(e => e.tcId !== null).length;
+      const label = `${b.name}${b.fc ? ' (' + b.fc + ')' : ''} — ${allocCount}/${b.electrodes.length} alocados`;
+      return `<option value="${b.id}">${label}</option>`;
+    }).join('');
+
+    if (prevVal && state.batches.some(b => b.id === prevVal)) {
+      sel.value = prevVal;
+    } else {
+      sel.value = state.batches[state.batches.length - 1].id;
+    }
+  }
+
+  function renderPsTable() {
+    const sel = document.getElementById('psSelector');
+    const wrap = document.getElementById('psTableWrap');
+    const btnCol = document.getElementById('btnCopyTcCol');
+    const btnFull = document.getElementById('btnCopyFullPs');
+    const badge = document.getElementById('psUpdatedBadge');
+
+    const batch = state.batches.find(b => b.id === sel.value);
+    if (!batch) {
+      wrap.innerHTML = `<div class="empty-state">Os lotes pesados aparecerão aqui na ordem exata (1 a N) para você copiar a coluna <b>TC##</b> de volta para o Excel.</div>`;
+      btnCol.disabled = true;
+      btnFull.disabled = true;
+      badge.style.display = 'none';
+      return;
+    }
+
+    btnCol.disabled = false;
+    btnFull.disabled = false;
+    badge.style.display = (batch.updatedAt > batch.createdAt + 500) ? 'inline-block' : 'none';
+
+    const tcMap = new Map(state.triagens.map(t => [t.id, t]));
+
+    const rowsHtml = batch.electrodes.map(el => {
+      const tc = el.tcId ? tcMap.get(el.tcId) : null;
+      const tcCell = tc
+        ? `<span class="tag-tc ${tc.status === 'open' ? 'open-tc' : ''}">${tc.name}</span>`
+        : `<span class="tag-stock">Estoque</span>`;
+
+      return `
+        <tr>
+          <td>${tcCell}</td>
+          <td>${el.idx}</td>
+          <td>${fmt(el.liquidMass, 5)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    wrap.innerHTML = `
+      <table class="sheet-table">
+        <thead>
+          <tr>
+            <th style="background:#3b82f6; color:#fff;">${batch.name} (Triagem)</th>
+            <th>${batch.fc || 'Nº Eletrodo'}</th>
+            <th>Massa Líquida (g)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function renderStock() {
+    const pool = getAvailablePool();
+    const listEl = document.getElementById('stockList');
+    const sumEl = document.getElementById('stockHeaderSum');
+    const totalMass = pool.reduce((s, e) => s + e.liquidMass, 0);
+
+    sumEl.textContent = `${pool.length} un. (${fmt(totalMass, 4)} g)`;
+
+    if (pool.length === 0) {
+      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Nenhum eletrodo solto no estoque.</span>`;
+      return;
+    }
+
+    listEl.innerHTML = pool.map(e =>
+      `<span class="stock-chip" title="Lote ${e.psName}, Eletrodo #${e.idx}">${e.psName} #${e.idx}: <b>${fmt(e.liquidMass, 5)}</b></span>`
+    ).join('');
+  }
+
+  // --- Clipboard Helpers ---
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(successMsg);
+  }
+
+  function copyTcColumnForExcel() {
+    const sel = document.getElementById('psSelector');
+    const batch = state.batches.find(b => b.id === sel.value);
+    if (!batch) return;
+    const tcMap = new Map(state.triagens.map(t => [t.id, t]));
+    const lines = batch.electrodes.map(el => {
+      const tc = el.tcId ? tcMap.get(el.tcId) : null;
+      return tc ? tc.name : '';
+    });
+    copyText(lines.join('\n'), `Coluna TC## de ${batch.name} (${lines.length} linhas) copiada! Cole na Coluna A do Excel.`);
+  }
+
+  function copyFullPsTable() {
+    const sel = document.getElementById('psSelector');
+    const batch = state.batches.find(b => b.id === sel.value);
+    if (!batch) return;
+    const tcMap = new Map(state.triagens.map(t => [t.id, t]));
+    const lines = batch.electrodes.map(el => {
+      const tc = el.tcId ? tcMap.get(el.tcId) : null;
+      return `${tc ? tc.name : ''}\t${el.idx}\t${fmt(el.liquidMass, 5)}`;
+    });
+    copyText(lines.join('\n'), `Tabela completa de ${batch.name} copiada!`);
+  }
+
+  // --- Export / Import / Reset ---
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `triagens_catodo_na_ion_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup JSON baixado!');
+  }
+
+  function importBackupJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed.batches || !parsed.triagens) throw new Error('Formato inválido');
+        state = Object.assign(state, parsed);
+        syncParamsToInputs();
+        suggestNextPsName();
+        saveState();
+        renderAll();
+        showToast('Backup restaurado com sucesso!');
+      } catch (err) {
+        alert('Não foi possível ler o arquivo JSON: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function exportSummaryCSV() {
+    if (state.triagens.length === 0) {
+      alert('Nenhuma triagem para exportar.');
+      return;
+    }
+    const elMap = getAllElectrodesMap();
+    const p = state.params;
+    const header = [
+      'Triagem', 'Status', 'Qtd_Eletrodos', 'Massa_Liq_Catodo_g', 'Massa_Bruta_Catodo_g',
+      'Janela_Min_g', 'Janela_Max_g', 'Lotes_PS',
+      'Anodo_Unit_Bruto_Min_g', 'Anodo_Unit_Bruto_Max_g',
+      'Anodo_Total_Bruto_Min_g', 'Anodo_Total_Bruto_Max_g'
+    ].join(';');
+
+    const rows = state.triagens.map(tc => {
+      const items = tc.electrodeIds.map(id => elMap.get(id)).filter(Boolean);
+      const count = items.length;
+      const liqSum = items.reduce((s, e) => s + e.liquidMass, 0);
+      const grossSum = liqSum + count * p.catCollector;
+      const psCounts = {};
+      for (const it of items) psCounts[it.psName] = (psCounts[it.psName] || 0) + 1;
+      const psStr = Object.entries(psCounts).map(([k, v]) => `${k}(${v})`).join(' + ');
+      const an = calcAnodeWindow(liqSum, count);
+
+      return [
+        tc.name,
+        tc.status === 'closed' ? 'Fechada' : 'Aberta',
+        count,
+        fmt(liqSum, 5),
+        fmt(grossSum, 5),
+        fmt(tc.winMin, 5),
+        fmt(tc.winMax, 5),
+        `"${psStr}"`,
+        fmt(an.grossUnitMin, 4),
+        fmt(an.grossUnitMax, 4),
+        fmt(an.grossTotalMin, 4),
+        fmt(an.grossTotalMax, 4)
+      ].join(';');
+    });
+
+    const csvContent = '\uFEFF' + [header, ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `resumo_triagens_a20_pouch_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Relatório CSV exportado!');
+  }
+
+  function resetAllData() {
+    if (!confirm('Tem certeza que deseja zerar todos os lotes e triagens salvos nesta sessão?')) return;
+    state.batches = [];
+    state.triagens = [];
+    state.history = [];
+    saveState();
+    renderAll();
+    showToast('Sessão zerada.');
+  }
+
+  // Init
+  loadState();
+</script>
+</body>
+</html>
